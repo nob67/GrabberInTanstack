@@ -28,7 +28,15 @@ const DEFAULT: SiteConfig = {
     source: "source",
     rating: "rating",
     score: "score",
+    sampleUrl: "large_file_url",
+    fileSize: "file_size",
+    width: "image_width",
+    height: "image_height",
+    md5: "md5",
+    uploader: "uploader_name",
+    createdAt: "created_at",
   },
+
 };
 
 export function AddSiteDialog({ open, onOpenChange, onAdd }: Props) {
@@ -70,11 +78,12 @@ export function AddSiteDialog({ open, onOpenChange, onAdd }: Props) {
           <Field label="limit param"><Input value={s.params.limit} onChange={(e) => setParam("limit", e.target.value)} /></Field>
           <Field label="posts JSON path (empty = root)"><Input value={s.postsPath} onChange={(e) => set("postsPath", e.target.value)} /></Field>
           <div className="col-span-2 border-t pt-3 mt-1 text-sm font-semibold">Field mappings (dotted paths)</div>
-          {(["id","previewUrl","fileUrl","ext","tags","source","rating","score"] as const).map((k) => (
+          {(["id","previewUrl","fileUrl","ext","tags","source","rating","score","sampleUrl","fileSize","width","height","md5","uploader","createdAt"] as const).map((k) => (
             <Field key={k} label={k}>
               <Input value={s.fields[k] ?? ""} onChange={(e) => setField(k, e.target.value)} />
             </Field>
           ))}
+
           <Field label="Extra headers (JSON, optional)" full>
             <Textarea rows={3} value={headersText} onChange={(e) => setHeadersText(e.target.value)} placeholder='{"User-Agent":"MyGrabber/1.0"}' />
           </Field>
