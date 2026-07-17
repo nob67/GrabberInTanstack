@@ -77,8 +77,9 @@ function Grabber() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           siteName: site.id,
-          posts: chosen.map((p) => ({ id: p.id, fileUrl: p.fileUrl, ext: p.ext })),
+          posts: chosen,
         }),
+
       });
       if (!res.ok) {
         const t = await res.text();

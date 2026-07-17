@@ -18,7 +18,15 @@ const SiteSchema: z.ZodType<SiteConfig> = z.object({
     source: z.string().optional(),
     rating: z.string().optional(),
     score: z.string().optional(),
+    sampleUrl: z.string().optional(),
+    fileSize: z.string().optional(),
+    width: z.string().optional(),
+    height: z.string().optional(),
+    md5: z.string().optional(),
+    uploader: z.string().optional(),
+    createdAt: z.string().optional(),
   }),
+
   headers: z.record(z.string(), z.string()).optional(),
   pageStartsAt: z.number().optional(),
 });

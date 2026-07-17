@@ -7,6 +7,13 @@ export type FieldMap = {
   source?: string;
   rating?: string;
   score?: string;
+  sampleUrl?: string;
+  fileSize?: string;
+  width?: string;
+  height?: string;
+  md5?: string;
+  uploader?: string;
+  createdAt?: string;
 };
 
 export type SiteConfig = {
@@ -38,6 +45,13 @@ export const BUILTIN_SITES: SiteConfig[] = [
       source: "sources.0",
       rating: "rating",
       score: "score.total",
+      sampleUrl: "sample.url",
+      fileSize: "file.size",
+      width: "file.width",
+      height: "file.height",
+      md5: "file.md5",
+      uploader: "uploader_id",
+      createdAt: "created_at",
     },
     headers: { "User-Agent": "LovableGrabber/1.0 (booru client)" },
     pageStartsAt: 1,
@@ -73,7 +87,26 @@ export type NormalizedPost = {
   source?: string;
   rating?: string;
   score?: number;
+  sampleUrl?: string;
+  fileSize?: number;
+  width?: number;
+  height?: number;
+  md5?: string;
+  uploader?: string;
+  createdAt?: string;
+  rawJson?: string;
 };
+
+function optStr(v: unknown): string | undefined {
+  if (v == null) return undefined;
+  if (typeof v === "string") return v || undefined;
+  return String(v);
+}
+function optNum(v: unknown): number | undefined {
+  if (v == null || v === "") return undefined;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : undefined;
+}
 
 export function normalizePost(raw: unknown, fields: FieldMap): NormalizedPost | null {
   const fileUrl = getByPath(raw, fields.fileUrl);
@@ -91,20 +124,30 @@ export function normalizePost(raw: unknown, fields: FieldMap): NormalizedPost | 
     (typeof extRaw === "string" && extRaw) ||
     (typeof fileUrl === "string" ? fileUrl.split(".").pop()?.split("?")[0] ?? "jpg" : "jpg");
 
-  const scoreRaw = fields.score ? getByPath(raw, fields.score) : undefined;
-  const score = typeof scoreRaw === "number" ? scoreRaw : Number(scoreRaw) || undefined;
-
-  const sourceRaw = fields.source ? getByPath(raw, fields.source) : undefined;
-  const ratingRaw = fields.rating ? getByPath(raw, fields.rating) : undefined;
-
   return {
     id: String(id),
     previewUrl: String(previewUrl),
     fileUrl: String(fileUrl),
     ext,
     tags,
-    source: typeof sourceRaw === "string" ? sourceRaw : undefined,
-    rating: typeof ratingRaw === "string" ? ratingRaw : undefined,
-    score,
+    source: fields.source ? optStr(getByPath(raw, fields.source)) : undefined,
+    rating: fields.rating ? optStr(getByPath(raw, fields.rating)) : undefined,
+    score: fields.score ? optNum(getByPath(raw, fields.score)) : undefined,
+    sampleUrl: fields.sampleUrl ? optStr(getByPath(raw, fields.sampleUrl)) : undefined,
+    fileSize: fields.fileSize ? optNum(getByPath(raw, fields.fileSize)) : undefined,
+    width: fields.width ? optNum(getByPath(raw, fields.width)) : undefined,
+    height: fields.height ? optNum(getByPath(raw, fields.height)) : undefined,
+    md5: fields.md5 ? optStr(getByPath(raw, fields.md5)) : undefined,
+    uploader: fields.uploader ? optStr(getByPath(raw, fields.uploader)) : undefined,
+    createdAt: fields.createdAt ? optStr(getByPath(raw, fields.createdAt)) : undefined,
+    rawJson: safeStringify(raw),
   };
+}
+
+function safeStringify(v: unknown): string | undefined {
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return undefined;
+  }
 }
