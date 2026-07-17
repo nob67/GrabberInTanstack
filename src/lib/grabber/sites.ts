@@ -94,7 +94,7 @@ export type NormalizedPost = {
   md5?: string;
   uploader?: string;
   createdAt?: string;
-  raw?: unknown;
+  rawJson?: string;
 };
 
 function optStr(v: unknown): string | undefined {
@@ -140,6 +140,14 @@ export function normalizePost(raw: unknown, fields: FieldMap): NormalizedPost | 
     md5: fields.md5 ? optStr(getByPath(raw, fields.md5)) : undefined,
     uploader: fields.uploader ? optStr(getByPath(raw, fields.uploader)) : undefined,
     createdAt: fields.createdAt ? optStr(getByPath(raw, fields.createdAt)) : undefined,
-    raw,
+    rawJson: safeStringify(raw),
   };
+}
+
+function safeStringify(v: unknown): string | undefined {
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return undefined;
+  }
 }

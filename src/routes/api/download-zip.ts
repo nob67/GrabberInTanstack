@@ -18,7 +18,7 @@ const PostSchema = z.object({
   md5: z.string().optional(),
   uploader: z.union([z.string(), z.number()]).optional(),
   createdAt: z.string().optional(),
-  raw: z.unknown().optional(),
+  rawJson: z.string().optional(),
 });
 
 const BodySchema = z.object({
@@ -57,7 +57,14 @@ function buildMarkdown(post: z.infer<typeof PostSchema>): string {
 
   const meta = rows.map(([k, v]) => `- **${k}:** ${v}`).join("\n");
   const tags = post.tags.length ? post.tags.join(" ") : "";
-  const raw = post.raw !== undefined ? JSON.stringify(post.raw, null, 2) : "{}";
+  let raw = "{}";
+  if (post.rawJson) {
+    try {
+      raw = JSON.stringify(JSON.parse(post.rawJson), null, 2);
+    } catch {
+      raw = post.rawJson;
+    }
+  }
 
   return `# Post ${post.id}
 
